@@ -13,6 +13,8 @@ export interface AuthUser {
   email?: string | null;
   roles: UserRole[];
   tokenId?: string;
+  jti?: string;
+  type?: string;
 }
 
 export const CurrentUser = createParamDecorator(

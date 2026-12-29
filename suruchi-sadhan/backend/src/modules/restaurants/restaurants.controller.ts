@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { AuthUser, CurrentUser, Public } from '../../common/decorators/auth.decorators';
+import { AuthUser, CurrentUser } from '../../common/decorators/auth.decorators';
 import {
   AddMemberDto,
   CreateRestaurantDto,
@@ -10,11 +10,11 @@ import {
 import { RestaurantsService } from './restaurants.service';
 
 @ApiTags('Restaurants')
+@ApiBearerAuth()
 @Controller('restaurants')
 export class RestaurantsController {
   constructor(private readonly restaurantsService: RestaurantsService) {}
 
-  @Public()
   @Get()
   listNearby(
     @Query('lat') lat?: string,
@@ -42,7 +42,6 @@ export class RestaurantsController {
     return this.restaurantsService.listMine(user);
   }
 
-  @Public()
   @Get(':id')
   getById(@Param('id') id: string) {
     return this.restaurantsService.getById(id);

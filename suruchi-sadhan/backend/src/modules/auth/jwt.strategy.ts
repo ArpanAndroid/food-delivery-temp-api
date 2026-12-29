@@ -22,6 +22,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: AuthUser): Promise<AuthUser> {
+    if (payload.type !== 'access') {
+      throw new UnauthorizedException('Access token required');
+    }
     const user = await this.userModel.findById(payload.sub).select('phone email roles status');
     if (!user || user.status !== UserStatus.ACTIVE) {
       throw new UnauthorizedException('User not found or suspended');
@@ -31,6 +34,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       phone: user.phone,
       email: user.email,
       roles: user.roles,
+      jti: payload.jti,
+      type: payload.type,
     };
   }
 }

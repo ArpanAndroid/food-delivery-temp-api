@@ -41,10 +41,15 @@
 ### Health
 - `GET /health` *(Public)* — API + MongoDB readiness
 
+### Auth Rules (JWT Required on Every API Call)
+- **Header:** `Authorization: Bearer <accessToken>` is **mandatory** on every endpoint (including restaurants, menu, and reviews).
+- **Only exceptions:** `/health`, `/auth/*` (to obtain/refresh/revoke tokens), and `/payments/webhook` (signed by Razorpay HMAC-SHA256).
+- **Token uniqueness & expiry:** Every issued `accessToken` has a unique UUID `jti` (`accessTokenId`), `type: "access"`, and expires in **`15m` (`900` seconds)**. Every `refreshToken` is unique, SHA-256-hashed in MongoDB, and rotates on every `POST /auth/refresh` call (presenting an old revoked refresh token invalidates all user sessions).
+
 ### Auth (`/auth`)
-- `POST /auth/register` *(Public)* — `{ name, phone, email?, password, role? }` → returns `{ accessToken, refreshToken, user }`
-- `POST /auth/login` *(Public)* — `{ identifier (phone or email), password }` → returns `{ accessToken, refreshToken, user }`
-- `POST /auth/refresh` *(Public)* — `{ refreshToken }` → rotates refresh token & returns new pair (revoked reuse invalidates all sessions)
+- `POST /auth/register` *(Public)* — `{ name, phone, email?, password, role? }` → returns `{ tokenType: "Bearer", accessToken, accessTokenId, refreshToken, expiresIn: "15m", expiresInSeconds: 900, user }`
+- `POST /auth/login` *(Public)* — `{ identifier (phone or email), password }` → returns same token bundle
+- `POST /auth/refresh` *(Public)* — `{ refreshToken }` → revokes old refresh token & issues a brand-new unique `accessToken` (`15m`) + `refreshToken` (`30d`)
 - `POST /auth/logout` *(Public)* — `{ refreshToken }` → revokes refresh token
 - `POST /auth/send-otp` *(Public, rate-limited)* — provider placeholder (`501` until SMS vendor connected)
 - `POST /auth/verify-otp` *(Public, rate-limited)* — provider placeholder (`501` until SMS vendor connected)
@@ -57,16 +62,16 @@
 - `DELETE /addresses/:id` *(Bearer JWT)*
 
 ### Restaurants (`/restaurants`)
-- `GET /restaurants?lat=&lng=&search=&cuisine=&radiusKm=&page=&limit=` *(Public)* — approved restaurants with `2dsphere` nearby filtering
+- `GET /restaurants?lat=&lng=&search=&cuisine=&radiusKm=&page=&limit=` *(Bearer JWT)* — approved restaurants with `2dsphere` nearby filtering
 - `GET /restaurants/mine` *(Bearer JWT)* — restaurants linked via `restaurant_members`
-- `GET /restaurants/:id` *(Public)* — restaurant + operating hours
+- `GET /restaurants/:id` *(Bearer JWT)* — restaurant + operating hours
 - `POST /restaurants` *(Bearer JWT)* — submit onboarding (`PENDING` until admin approves)
 - `PATCH /restaurants/:id` *(Owner / Manager / Admin)*
 - `POST /restaurants/:id/members` *(Owner / Admin)* — `{ userId, role: OWNER|MANAGER|STAFF }`
 - `PUT /restaurants/:id/hours` *(Owner / Manager / Admin)* — `{ hours: [{ dayOfWeek, openTime, closeTime, isClosed? }] }`
 
 ### Menu (`/restaurants/:restaurantId/...`)
-- `GET /restaurants/:restaurantId/menu?categoryId=&isVeg=&availableOnly=` *(Public)*
+- `GET /restaurants/:restaurantId/menu?categoryId=&isVeg=&availableOnly=` *(Bearer JWT)*
 - `POST /restaurants/:restaurantId/menu-categories` *(Member / Admin)*
 - `POST /restaurants/:restaurantId/menu-items` *(Member / Admin)* — prices in `pricePaise`
 - `PATCH /restaurants/:restaurantId/menu-items/:itemId` *(Member / Admin)*
@@ -97,7 +102,7 @@
 
 ### Reviews (`/reviews`)
 - `POST /reviews` *(Bearer JWT, delivered orders only)* — `{ orderId, rating, comment? }`
-- `GET /reviews/restaurant/:restaurantId` *(Public)*
+- `GET /reviews/restaurant/:restaurantId` *(Bearer JWT)*
 
 ### Admin Operations (`/admin`, RBAC + Audit Logged)
 - `GET /admin/dashboard` — KPIs (`gmvPaise`, `totalCommissionPaise`, `totalRestaurantPayablePaise`, counts, `ordersByStatus`)

@@ -13,7 +13,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { InjectModel } from '@nestjs/mongoose';
 import { IsArray, IsBoolean, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { Model, Types } from 'mongoose';
-import { AuthUser, CurrentUser, Public } from '../../common/decorators/auth.decorators';
+import { AuthUser, CurrentUser } from '../../common/decorators/auth.decorators';
 import { MenuCategory, MenuItem } from '../../database/schemas';
 import { RestaurantsService } from '../restaurants/restaurants.service';
 
@@ -116,6 +116,7 @@ export class UpdateMenuItemDto {
 }
 
 @ApiTags('Menu')
+@ApiBearerAuth()
 @Controller('restaurants/:restaurantId')
 export class MenuController {
   constructor(
@@ -124,7 +125,6 @@ export class MenuController {
     private readonly restaurantsService: RestaurantsService,
   ) {}
 
-  @Public()
   @Get('menu')
   async getMenu(
     @Param('restaurantId') restaurantId: string,

@@ -31,26 +31,35 @@ export class AuthService {
   ) {}
 
   private async issueTokens(user: User, userAgent?: string, replacedTokenId?: string) {
+    const accessJti = randomUUID();
     const tokenId = randomUUID();
-    const payload = {
+    const basePayload = {
       sub: user._id.toString(),
       phone: user.phone,
       email: user.email,
       roles: user.roles,
     };
 
-    const accessToken = await this.jwtService.signAsync(payload, {
-      secret: this.config.get<string>('jwt.accessSecret'),
-      expiresIn: this.config.get<string>('jwt.accessExpiresIn'),
-    });
-
-    const refreshToken = await this.jwtService.signAsync(
-      { ...payload, tokenId },
+    const accessExpiresIn = this.config.get<string>('jwt.accessExpiresIn') || '15m';
+    const accessToken = await this.jwtService.signAsync(
+      { ...basePayload, jti: accessJti, type: 'access' },
       {
-        secret: this.config.get<string>('jwt.refreshSecret'),
-        expiresIn: this.config.get<string>('jwt.refreshExpiresIn'),
+        secret: this.config.get<string>('jwt.accessSecret'),
+        expiresIn: accessExpiresIn,
       },
     );
+
+    const refreshToken = await this.jwtService.signAsync(
+      { ...basePayload, tokenId, jti: tokenId, type: 'refresh' },
+      {
+        secret: this.config.get<string>('jwt.refreshSecret'),
+        expiresIn: this.config.get<string>('jwt.refreshExpiresIn') || '30d',
+      },
+    );
+
+    const accessDecoded = this.jwtService.decode(accessToken) as { exp?: number; iat?: number } | null;
+    const expiresInSeconds =
+      accessDecoded?.exp && accessDecoded?.iat ? accessDecoded.exp - accessDecoded.iat : 900;
 
     const decoded = this.jwtService.decode(refreshToken) as { exp?: number } | null;
     const expiresAt = decoded?.exp
@@ -73,9 +82,12 @@ export class AuthService {
     }
 
     return {
+      tokenType: 'Bearer',
       accessToken,
+      accessTokenId: accessJti,
       refreshToken,
-      expiresIn: this.config.get<string>('jwt.accessExpiresIn'),
+      expiresIn: accessExpiresIn,
+      expiresInSeconds,
       user: {
         id: user._id,
         name: user.name,

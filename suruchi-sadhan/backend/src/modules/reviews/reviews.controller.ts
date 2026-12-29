@@ -11,7 +11,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { Model, Types } from 'mongoose';
-import { AuthUser, CurrentUser, Public } from '../../common/decorators/auth.decorators';
+import { AuthUser, CurrentUser } from '../../common/decorators/auth.decorators';
 import { OrderStatus } from '../../common/enums/domain.enums';
 import { Order, Restaurant, Review } from '../../database/schemas';
 
@@ -30,6 +30,7 @@ export class CreateReviewDto {
 }
 
 @ApiTags('Reviews')
+@ApiBearerAuth()
 @Controller('reviews')
 export class ReviewsController {
   constructor(
@@ -72,7 +73,6 @@ export class ReviewsController {
     return { review };
   }
 
-  @Public()
   @Get('restaurant/:restaurantId')
   async listByRestaurant(@Param('restaurantId') restaurantId: string) {
     const items = await this.reviewModel
