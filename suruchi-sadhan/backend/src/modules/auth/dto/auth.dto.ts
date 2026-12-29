@@ -1,5 +1,5 @@
 import { IsEmail, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
-import { UserRole } from '../../common/enums/domain.enums';
+import { UserRole } from '../../../common/enums/domain.enums';
 
 export class RegisterDto {
   @IsString()

@@ -11,7 +11,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { RestaurantMemberRole } from '../../common/enums/domain.enums';
+import { RestaurantMemberRole } from '../../../common/enums/domain.enums';
 
 export class RestaurantAddressDto {
   @IsString()
