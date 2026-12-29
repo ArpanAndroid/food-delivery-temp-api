@@ -9,15 +9,18 @@ Complete REST API reference for **Mobile App** (Customer & Delivery Partner), **
 
 ## 1. Base URL & Common Headers
 
-Replace `{{BASE_URL}}` with your running server URL:
+- **Production / Mobile / Admin Panel Base URL (Railway):**
+  ```
+  https://backend-api-production-63a1bea3.up.railway.app
+  ```
 
-| Environment | `{{BASE_URL}}` |
+| Environment | Base URL |
 |---|---|
+| Live / Any Network (Railway) | `https://backend-api-production-63a1bea3.up.railway.app` |
 | Local PC (browser / Postman / iOS Simulator) | `http://localhost:5000` |
 | Android Emulator | `http://10.0.2.2:5000` |
-| Cloud / Any Network (after deploying `backend/`) | `https://<your-deployed-url>` |
 
-> Note: The GitHub repository URL only hosts the source code. Deploy `backend/` to a Node host (e.g., Render or Railway) with a **MongoDB Atlas** (`mongodb+srv://...`) `MONGODB_URI` to get a live `https://` URL that works on any network.
+> **Deployment status:** Railway MongoDB is running and the public domain above is assigned. Connect `ArpanAndroid/food-delivery-temp-api` in Railway (`backend-api` service → Settings → Source) to start the live server (and add a strong `JWT_SECRET` in Variables).
 
 ### Headers
 
@@ -63,7 +66,7 @@ npm run seed
 
 ## 4. Health Check
 
-### `GET {{BASE_URL}}/health`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/health`
 - **Auth:** Public
 - **Response (`200`):**
 ```json
@@ -77,7 +80,7 @@ npm run seed
 
 ## 5. Customer / User Auth (`/api/auth`)
 
-### `POST {{BASE_URL}}/api/auth/register`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/auth/register`
 - **Auth:** Public
 - **Body:**
 ```json
@@ -103,7 +106,7 @@ npm run seed
 *(Required: `name`, `email`, `password` min 6 chars, `phone`. `role` optional: `customer` \| `restaurant_owner`. `addresses` optional.)*
 - **Response (`201`):** `{ "message": "User registered successfully", "token": "<jwt>", "user": { "id", "name", "email", "phone", "role", "addresses" } }`
 
-### `POST {{BASE_URL}}/api/auth/login`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/auth/login`
 - **Auth:** Public
 - **Body:**
 ```json
@@ -114,11 +117,11 @@ npm run seed
 ```
 - **Response (`200`):** `{ "message": "Login successful", "token": "<jwt>", "user": { "id", "name", "email", "phone", "role", "addresses" } }`
 
-### `GET {{BASE_URL}}/api/auth/me`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/auth/me`
 - **Auth:** User JWT
 - **Response (`200`):** `{ "user": { ... } }`
 
-### `POST {{BASE_URL}}/api/auth/addresses`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/auth/addresses`
 - **Auth:** User JWT
 - **Body:**
 ```json
@@ -139,7 +142,7 @@ npm run seed
 
 ## 6. Delivery Partner Auth (`/api/delivery-auth`)
 
-### `POST {{BASE_URL}}/api/delivery-auth/register`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/delivery-auth/register`
 - **Auth:** Public
 - **Body:**
 ```json
@@ -155,7 +158,7 @@ npm run seed
 *(Required: `name`, `email`, `password`, `phone`, `vehicleNumber`. `vehicleType`: `bike` \| `scooter` \| `bicycle` \| `car`)*
 - **Response (`201`):** `{ "message": "Delivery partner registered successfully", "token": "<jwt>", "partner": { ... } }`
 
-### `POST {{BASE_URL}}/api/delivery-auth/login`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/delivery-auth/login`
 - **Auth:** Public
 - **Body:**
 ```json
@@ -166,11 +169,11 @@ npm run seed
 ```
 - **Response (`200`):** `{ "message": "Delivery partner login successful", "token": "<jwt>", "partner": { ... } }`
 
-### `GET {{BASE_URL}}/api/delivery-auth/me`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/delivery-auth/me`
 - **Auth:** Delivery Partner JWT
 - **Response (`200`):** `{ "partner": { ... } }`
 
-### `PATCH {{BASE_URL}}/api/delivery-auth/status`
+### `PATCH https://backend-api-production-63a1bea3.up.railway.app/api/delivery-auth/status`
 - **Auth:** Delivery Partner JWT
 - **Body:**
 ```json
@@ -186,16 +189,16 @@ npm run seed
 
 ## 7. Restaurants (`/api/restaurants`)
 
-### `GET {{BASE_URL}}/api/restaurants`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/restaurants`
 - **Auth:** Any JWT (`user` or `delivery_partner`)
 - **Query Params (optional):** `search`, `cuisine`, `isOpen` (`true` \| `false`)
 - **Response (`200`):** `{ "count": 1, "restaurants": [ ... ] }`
 
-### `GET {{BASE_URL}}/api/restaurants/:id`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/restaurants/:id`
 - **Auth:** Any JWT
 - **Response (`200`):** `{ "restaurant": { ... }, "menuItems": [ ... ] }`
 
-### `POST {{BASE_URL}}/api/restaurants`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/restaurants`
 - **Auth:** `restaurant_owner` or `admin` JWT
 - **Body:**
 ```json
@@ -219,7 +222,7 @@ npm run seed
 *(Required: `name`, `address.street`, `address.city`, `phone`)*
 - **Response (`201`):** `{ "message": "Restaurant created", "restaurant": { ... } }`
 
-### `PATCH {{BASE_URL}}/api/restaurants/:id`
+### `PATCH https://backend-api-production-63a1bea3.up.railway.app/api/restaurants/:id`
 - **Auth:** Owner of restaurant or `admin` JWT
 - **Body:** Any updatable fields above plus `isOpen` (`boolean`).
 - **Response (`200`):** `{ "message": "Restaurant updated", "restaurant": { ... } }`
@@ -228,16 +231,16 @@ npm run seed
 
 ## 8. Menu Items (`/api/menu`)
 
-### `GET {{BASE_URL}}/api/menu/restaurant/:restaurantId`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/menu/restaurant/:restaurantId`
 - **Auth:** Any JWT
 - **Query Params (optional):** `category`, `isVeg` (`true` \| `false`), `availableOnly` (`true`)
 - **Response (`200`):** `{ "count": 3, "items": [ ... ] }`
 
-### `GET {{BASE_URL}}/api/menu/:id`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/menu/:id`
 - **Auth:** Any JWT
 - **Response (`200`):** `{ "item": { ... } }`
 
-### `POST {{BASE_URL}}/api/menu`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/menu`
 - **Auth:** Owner of restaurant or `admin` JWT
 - **Body:**
 ```json
@@ -258,12 +261,12 @@ npm run seed
 *(Required: `restaurantId`, `name`, `category`, `price`)*
 - **Response (`201`):** `{ "message": "Menu item created", "item": { ... } }`
 
-### `PATCH {{BASE_URL}}/api/menu/:id`
+### `PATCH https://backend-api-production-63a1bea3.up.railway.app/api/menu/:id`
 - **Auth:** Owner of restaurant or `admin` JWT
 - **Body:** Any updatable fields above.
 - **Response (`200`):** `{ "message": "Menu item updated", "item": { ... } }`
 
-### `DELETE {{BASE_URL}}/api/menu/:id`
+### `DELETE https://backend-api-production-63a1bea3.up.railway.app/api/menu/:id`
 - **Auth:** Owner of restaurant or `admin` JWT
 - **Response (`200`):** `{ "message": "Menu item deleted" }`
 
@@ -274,7 +277,7 @@ npm run seed
 **Order status values:**
 `placed` → `confirmed` → `preparing` → `ready_for_pickup` → `picked_up` → `out_for_delivery` → `delivered` (or `cancelled`)
 
-### `POST {{BASE_URL}}/api/orders`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/orders`
 - **Auth:** User JWT
 - **Body:**
 ```json
@@ -298,33 +301,33 @@ npm run seed
 *(Required: `restaurantId`, non-empty `items`, `deliveryAddress.street`, `deliveryAddress.city`. `paymentMethod`: `cash_on_delivery` \| `card` \| `upi` \| `wallet`)*
 - **Response (`201`):** `{ "message": "Order placed successfully", "order": { ... } }`
 
-### `GET {{BASE_URL}}/api/orders/history`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/orders/history`
 - **Auth:** User JWT
 - **Query Params (optional):** `status`
 - **Response (`200`):** `{ "count": 1, "orders": [ ... ] }`
 
-### `GET {{BASE_URL}}/api/orders/track/:id`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/orders/track/:id`
 - **Auth:** User JWT
 - **Path Param `:id`:** Accepts MongoDB `_id` **or** order number (e.g. `ORD-...`)
 - **Response (`200`):** `{ "orderNumber", "status", "estimatedDeliveryTime", "deliveredAt", "deliveryPartner", "trackingHistory", "order" }`
 
-### `PATCH {{BASE_URL}}/api/orders/:id/restaurant-status`
+### `PATCH https://backend-api-production-63a1bea3.up.railway.app/api/orders/:id/restaurant-status`
 - **Auth:** Owner of restaurant or `admin` JWT
 - **Body:** `{ "status": "confirmed", "note": "Accepted by kitchen" }`
 - **Allowed `status`:** `confirmed` \| `preparing` \| `ready_for_pickup` \| `cancelled`
 - **Response (`200`):** `{ "message": "Order status updated", "order": { ... } }`
 
-### `PATCH {{BASE_URL}}/api/orders/:id/assign-delivery`
+### `PATCH https://backend-api-production-63a1bea3.up.railway.app/api/orders/:id/assign-delivery`
 - **Auth:** `restaurant_owner` or `admin` JWT
 - **Body:** `{ "deliveryPartnerId": "<partner_id>" }` *(optional — auto-assigns an available partner if omitted)*
 - **Response (`200`):** `{ "message": "Delivery partner assigned", "order": { ... } }`
 
-### `GET {{BASE_URL}}/api/orders/delivery/my-orders`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/orders/delivery/my-orders`
 - **Auth:** Delivery Partner JWT
 - **Query Params (optional):** `status`
 - **Response (`200`):** `{ "count": 1, "orders": [ ... ] }`
 
-### `PATCH {{BASE_URL}}/api/orders/:id/delivery-status`
+### `PATCH https://backend-api-production-63a1bea3.up.railway.app/api/orders/:id/delivery-status`
 - **Auth:** Assigned Delivery Partner JWT
 - **Body:**
 ```json
@@ -346,7 +349,7 @@ npm run seed
 - **Max file size:** `5 MB`
 - **Multipart field name:** `image`
 
-### `POST {{BASE_URL}}/api/images/upload`
+### `POST https://backend-api-production-63a1bea3.up.railway.app/api/images/upload`
 - **Auth:** Any JWT
 - **Form Data:**
   - `image` *(file, required)*
@@ -354,20 +357,20 @@ npm run seed
   - `relatedId` *(optional ObjectId string)*
 - **Response (`201`):** `{ "message": "Image uploaded successfully", "image": { ..., "url": "/uploads/...", "fullUrl": "https://.../uploads/..." } }`
 
-### `GET {{BASE_URL}}/api/images`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/images`
 - **Auth:** Any JWT
 - **Query Params (optional):** `category`, `relatedId`, `page` (default `1`), `limit` (default `20`, max `100`)
 - **Response (`200`):** `{ "total", "page", "limit", "totalPages", "images": [ ... ] }`
 
-### `GET {{BASE_URL}}/api/images/:id`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/api/images/:id`
 - **Auth:** Any JWT
 - **Response (`200`):** `{ "image": { ..., "fullUrl" } }`
 
-### `DELETE {{BASE_URL}}/api/images/:id`
+### `DELETE https://backend-api-production-63a1bea3.up.railway.app/api/images/:id`
 - **Auth:** Uploader or `admin` JWT
 - **Response (`200`):** `{ "message": "Image deleted successfully" }`
 
-### `GET {{BASE_URL}}/uploads/:filename`
+### `GET https://backend-api-production-63a1bea3.up.railway.app/uploads/:filename`
 - **Auth:** Public
 - Serves the uploaded static file. *(Note: on ephemeral cloud hosts without persistent disks, local uploads reset on restart.)*
 
@@ -379,13 +382,13 @@ All routes under `/api/admin` require an **`admin` role JWT**.
 
 | Method | Full URL | Query / Body | Description |
 |---|---|---|---|
-| `GET` | `{{BASE_URL}}/api/admin/stats` | — | Returns `totalUsers`, `totalRestaurants`, `totalMenuItems`, `totalDeliveryPartners`, `totalOrders`, `totalRevenue`, `ordersByStatus` |
-| `GET` | `{{BASE_URL}}/api/admin/users` | `?role=customer\|restaurant_owner\|admin` | List users |
-| `PATCH` | `{{BASE_URL}}/api/admin/users/:id/toggle-active` | `{ "isActive": true\|false }` *(toggles if omitted)* | Activate or deactivate user |
-| `GET` | `{{BASE_URL}}/api/admin/delivery-partners` | `?isAvailable=true\|false` | List delivery partners |
-| `GET` | `{{BASE_URL}}/api/admin/orders` | `?status=&restaurantId=` | List all orders with populated user/restaurant/partner |
-| `PATCH` | `{{BASE_URL}}/api/admin/orders/:id/status` | `{ "status": "<order_status>", "note": "..." }` | Update any order status |
-| `PATCH` | `{{BASE_URL}}/api/admin/orders/:id/assign-delivery` | `{ "deliveryPartnerId": "<id>" }` *(optional)* | Assign delivery partner |
+| `GET` | `https://backend-api-production-63a1bea3.up.railway.app/api/admin/stats` | — | Returns `totalUsers`, `totalRestaurants`, `totalMenuItems`, `totalDeliveryPartners`, `totalOrders`, `totalRevenue`, `ordersByStatus` |
+| `GET` | `https://backend-api-production-63a1bea3.up.railway.app/api/admin/users` | `?role=customer\|restaurant_owner\|admin` | List users |
+| `PATCH` | `https://backend-api-production-63a1bea3.up.railway.app/api/admin/users/:id/toggle-active` | `{ "isActive": true\|false }` *(toggles if omitted)* | Activate or deactivate user |
+| `GET` | `https://backend-api-production-63a1bea3.up.railway.app/api/admin/delivery-partners` | `?isAvailable=true\|false` | List delivery partners |
+| `GET` | `https://backend-api-production-63a1bea3.up.railway.app/api/admin/orders` | `?status=&restaurantId=` | List all orders with populated user/restaurant/partner |
+| `PATCH` | `https://backend-api-production-63a1bea3.up.railway.app/api/admin/orders/:id/status` | `{ "status": "<order_status>", "note": "..." }` | Update any order status |
+| `PATCH` | `https://backend-api-production-63a1bea3.up.railway.app/api/admin/orders/:id/assign-delivery` | `{ "deliveryPartnerId": "<id>" }` *(optional)* | Assign delivery partner |
 
 ---
 
