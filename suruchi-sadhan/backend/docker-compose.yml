@@ -1,0 +1,25 @@
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.example
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/food_delivery_db
+      PORT: 3000
+
+volumes:
+  mongo_data:

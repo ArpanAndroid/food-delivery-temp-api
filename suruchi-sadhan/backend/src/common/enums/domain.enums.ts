@@ -1,0 +1,96 @@
+export enum UserRole {
+  CUSTOMER = 'CUSTOMER',
+  RESTAURANT_OWNER = 'RESTAURANT_OWNER',
+  RESTAURANT_STAFF = 'RESTAURANT_STAFF',
+  DELIVERY_PARTNER = 'DELIVERY_PARTNER',
+  SUPPORT = 'SUPPORT',
+  OPS_MANAGER = 'OPS_MANAGER',
+  FINANCE = 'FINANCE',
+  ADMIN = 'ADMIN',
+  SUPER_ADMIN = 'SUPER_ADMIN',
+}
+
+export const ADMIN_ROLES: UserRole[] = [
+  UserRole.SUPPORT,
+  UserRole.OPS_MANAGER,
+  UserRole.FINANCE,
+  UserRole.ADMIN,
+  UserRole.SUPER_ADMIN,
+];
+
+export enum UserStatus {
+  ACTIVE = 'ACTIVE',
+  SUSPENDED = 'SUSPENDED',
+  DELETED = 'DELETED',
+}
+
+export enum RestaurantApprovalStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  SUSPENDED = 'SUSPENDED',
+}
+
+export enum RestaurantMemberRole {
+  OWNER = 'OWNER',
+  MANAGER = 'MANAGER',
+  STAFF = 'STAFF',
+}
+
+export enum OrderStatus {
+  PLACED = 'PLACED',
+  CONFIRMED = 'CONFIRMED',
+  PREPARING = 'PREPARING',
+  READY_FOR_PICKUP = 'READY_FOR_PICKUP',
+  PICKED_UP = 'PICKED_UP',
+  OUT_FOR_DELIVERY = 'OUT_FOR_DELIVERY',
+  DELIVERED = 'DELIVERED',
+  CANCELLED = 'CANCELLED',
+  REJECTED = 'REJECTED',
+  DELIVERY_FAILED = 'DELIVERY_FAILED',
+}
+
+export enum PaymentMethod {
+  UPI = 'UPI',
+  CARD = 'CARD',
+  WALLET = 'WALLET',
+  COD = 'COD',
+}
+
+export enum PaymentStatus {
+  PENDING = 'PENDING',
+  PAID = 'PAID',
+  FAILED = 'FAILED',
+  REFUND_PENDING = 'REFUND_PENDING',
+  REFUNDED = 'REFUNDED',
+  COD_PENDING = 'COD_PENDING',
+  COD_COLLECTED = 'COD_COLLECTED',
+}
+
+export enum DeliveryAssignmentStatus {
+  OFFERED = 'OFFERED',
+  ACCEPTED = 'ACCEPTED',
+  PICKED_UP = 'PICKED_UP',
+  OUT_FOR_DELIVERY = 'OUT_FOR_DELIVERY',
+  DELIVERED = 'DELIVERED',
+  REJECTED = 'REJECTED',
+  FAILED = 'FAILED',
+}
+
+export enum VehicleType {
+  BIKE = 'BIKE',
+  SCOOTER = 'SCOOTER',
+  BICYCLE = 'BICYCLE',
+  CAR = 'CAR',
+}
+
+export enum CouponType {
+  PERCENTAGE = 'PERCENTAGE',
+  FLAT = 'FLAT',
+}
+
+export enum OrderType {
+  FOOD = 'FOOD',
+  GROCERY = 'GROCERY',
+  LOCAL_STORE = 'LOCAL_STORE',
+}
